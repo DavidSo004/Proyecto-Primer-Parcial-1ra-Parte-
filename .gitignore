@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# ROS 2
+build/
+install/
+log/
+
+# Entornos virtuales
+venv/
+.venv/
+f1tenth_env/
+
+# VS Code
+.vscode/
+
+# Archivos temporales
+*.bak
+*.swp
+*~
