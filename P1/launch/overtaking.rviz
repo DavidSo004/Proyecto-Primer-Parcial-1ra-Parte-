@@ -1,0 +1,44 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 30
+    Background Color: 48; 48; 48
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Zandvoort
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Alpha: 0.8
+    - Class: rviz_default_plugins/RobotModel
+      Name: Ego
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /ego_robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/RobotModel
+      Name: Opponent
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /opp_robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: ego_racecar/base_link
+      Scale: 42
+      Angle: 0
+      X: 0
+      Y: 0

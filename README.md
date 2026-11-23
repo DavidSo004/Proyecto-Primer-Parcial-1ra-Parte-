@@ -1,5 +1,7 @@
 # 🏎️ First Midterm Project — F1Tenth Follow the Gap
 
+[Part 2: Obstacle avoidance and overtaking at Zandvoort](P1/README.md)
+
 ## Overview
 
 Project developed for the **Unmanned Vehicles (VEHÍCULOS NO TRIPULADOS)** course at **ESPOL**.
