@@ -1,5 +1,18 @@
 # F1TENTH ROS 2 telemetry
 
+## Full Part 2 race recordings
+
+The [full race folder on Google Drive](https://drive.google.com/drive/folders/1RZr1jkXUfDBQ7miOCK1_WkgfdEOSVhP5) is organized by recording timestamp. The [CSV export folder](https://drive.google.com/drive/folders/1fs_EiedMsiQQyEUMedMHqfKVmj4ZIbpP) uses the same names. The table reports the message counts from the original bags.
+
+| Run | Recording folder | Duration | Messages |
+|---|---|---:|---:|
+| Single car with static obstacles | `obstaculos_20261126_134633` | 14 min 32.56 s | 456,618 |
+| Two-car overtaking | `rebase_20261126_151443` | 22 min 10.64 s | 1,568,036 |
+
+The full-run CSV files are separated by vehicle and topic. In each run, `ego_odom.csv` contains position and linear and angular velocities, `ego_scan.csv` contains all LiDAR ranges, and `ego_drive.csv` contains Ackermann commands. The overtaking run also has three corresponding `opponent_*.csv` files.
+
+## Short recordings for Parts 1 and 2
+
 Each ZIP contains a ROS 2 Jazzy bag in MCAP format (`rosbag/metadata.yaml` and `rosbag/rosbag_0.mcap`) and three CSV tables exported from that bag. Extract the ZIP before opening the CSVs or replaying the bag.
 
 | Trial | Vehicles | Recorded time | ROS messages | Download |
