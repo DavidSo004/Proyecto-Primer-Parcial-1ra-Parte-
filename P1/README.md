@@ -68,6 +68,10 @@ The configuration script resolves the map relative to this project and saves the
 ros2 launch "$PWD/launch/overtaking_race.launch.py"
 ```
 
+## Recorded ROS 2 topics
+
+[Download the obstacle and overtaking recordings, with full LiDAR, odometry and Ackermann command CSVs](../telemetry/README.md)
+
 ## Simulation results
 
 Both trials were run at control intervals of 52, 56, and 60 ms. Each static run completed ten laps without a collision. In all three overtaking runs, both cars completed ten laps without a collision. The table measures the first completed pass from the start of the simulation. The lateral separation is the distance between the car centers when they were alongside each other. [Recorded lap times](evidence/lap_times.csv)

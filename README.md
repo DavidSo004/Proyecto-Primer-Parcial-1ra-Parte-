@@ -2,6 +2,8 @@
 
 [Part 2: Obstacle avoidance and overtaking at Zandvoort](P1/README.md)
 
+[Download the ROS 2 recordings and CSV exports for both project parts](telemetry/README.md)
+
 ## Overview
 
 Project developed for the **Unmanned Vehicles (VEHÍCULOS NO TRIPULADOS)** course at **ESPOL**.
