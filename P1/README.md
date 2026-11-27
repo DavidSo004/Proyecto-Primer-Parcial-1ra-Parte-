@@ -88,6 +88,7 @@ Across 27 complete passes of the long static obstacle, average speed increased f
 
 [Watch the project walkthrough on YouTube](https://youtu.be/vv-1X6D4jXk)
 1 https://youtu.be/fXWoBQm5V1E?si=5XtC0B-UVdTxQJyQ
+
 2 https://youtu.be/N1ukOFbYft4
 
 The short replay shows the staggered start and the first overtake in the 52 ms run. It was reconstructed from the recorded odometry of both cars. [View or download the overtaking replay](evidence/overtaking_replay.mp4)
@@ -102,6 +103,8 @@ The short replay shows the staggered start and the first overtake in the 52 ms r
 | Steering and speed commands | `/drive` | `/opp_drive` | `ackermann_msgs/msg/AckermannDriveStamped` |
 
 ## Project files
+
+RECORDED DATA:
 https://drive.google.com/drive/folders/1RZr1jkXUfDBQ7miOCK1_WkgfdEOSVhP5?usp=sharing
 | Directory | Contents |
 |---|---|
