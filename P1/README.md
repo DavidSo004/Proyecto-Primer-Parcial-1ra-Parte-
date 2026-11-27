@@ -87,6 +87,8 @@ Across 27 complete passes of the long static obstacle, average speed increased f
 ## Demonstration video
 
 [Watch the project walkthrough on YouTube](https://youtu.be/vv-1X6D4jXk)
+1 https://youtu.be/fXWoBQm5V1E?si=5XtC0B-UVdTxQJyQ
+2 https://youtu.be/N1ukOFbYft4
 
 The short replay shows the staggered start and the first overtake in the 52 ms run. It was reconstructed from the recorded odometry of both cars. [View or download the overtaking replay](evidence/overtaking_replay.mp4)
 
