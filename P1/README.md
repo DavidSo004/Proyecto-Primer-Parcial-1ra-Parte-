@@ -68,6 +68,33 @@ The configuration script resolves the map relative to this project and saves the
 ros2 launch "$PWD/launch/overtaking_race.launch.py"
 ```
 
+## Four-car race on the obstacle circuit
+
+From the project directory, with the ROS and Python environments active in both terminals, stop any existing race and run the following commands.
+
+**Terminal 1** starts one shared F1TENTH Gym simulation and opens RViz.
+
+```bash
+ros2 launch "$PWD/four_car/simulator.launch.py"
+```
+
+**Terminal 2** starts four independent drivers.
+
+```bash
+ros2 launch "$PWD/four_car/controllers.launch.py"
+```
+
+| Car | Speed limit | LiDAR | Odometry | Command |
+|---|---:|---|---|---|
+| Blue (ego) | 11.0 m/s | `/scan` | `/ego_racecar/odom` | `/drive` |
+| Orange | 6.2 m/s | `/opp_scan` | `/opp_racecar/odom` | `/opp_drive` |
+| Green | 5.0 m/s | `/green_scan` | `/green_racecar/odom` | `/green_drive` |
+| Purple | 4.0 m/s | `/purple_scan` | `/purple_racecar/odom` | `/purple_drive` |
+
+The three opponents start ahead of the blue car. The blue driver waits ten seconds after detecting opponent motion. Each driver inherits the obstacle avoidance and straight-line passing controller, receives its own LiDAR and reads the other three odometry topics. Drivers use the tightest applicable following-speed limit. On the designated straight a faster car can pass on the left while a yielding car keeps right. Each confirmed pass logs both vehicle names. Each car closes its lap timer after ten laps and continues circulating until the last car finishes. All four then stop together so the finish straight stays open. The speed limits and grid positions are in [four_car/grid.py](four_car/grid.py). The four-car bridge loads the bundled obstacle map directly. It advances the shared simulation clock in 52 ms control intervals after receiving one command per car for that sensor snapshot. With several cars in view, a nearby opponent can hide a wall from the LiDAR. Outside the active passing lane the driver bounds its steering against a clear lap recorded on this same obstacle map. The reference points in `four_car/obstacle_lap.csv` are spaced about 0.25 m apart and were resampled from the single-car Part 2 odometry. Outside the passing lane, the driver also uses the recorded speeds over the next five metres to slow down before tighter bends. The LiDAR continues to select free space, check the passing lane and limit speed.
+
+At the first hairpin, the drivers leave the passing lane early and estimate the gap to a leading car along the recorded racing line. In the four-car simulation trial, all four completed ten laps without a collision.
+
 ## Recorded ROS 2 topics
 
 [Download the obstacle and overtaking recordings, with full LiDAR, odometry and Ackermann command CSVs](../telemetry/README.md)

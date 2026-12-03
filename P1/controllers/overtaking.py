@@ -2,7 +2,6 @@
 """Cooperative overtaking on the Zandvoort finish straight using two reactive controllers."""
 import math
 import sys
-import time
 
 import numpy as np
 import rclpy
@@ -25,8 +24,8 @@ def straight_coordinates(x, y):
 class TrafficCar(ReactiveFollowGap):
     FINISH_HALF_WIDTH = 1.2
 
-    def __init__(self, role):
-        super().__init__()
+    def __init__(self, role, *, subscribe_peer=True, odom_topic='/ego_racecar/odom', opponent_limit=4.0):
+        super().__init__(odom_topic=odom_topic)
         self.side = 1 if role == 'ego' else -1
         self.pose = None
         self.waiting_for_start = role == 'ego'
@@ -36,10 +35,11 @@ class TrafficCar(ReactiveFollowGap):
         self.was_behind = False
         self.was_alongside = False
         self.passes = 0
-        self.create_subscription(Odometry, '/ego_racecar/opp_odom', self.peer_callback, 10)
+        if subscribe_peer:
+            self.create_subscription(Odometry, '/ego_racecar/opp_odom', self.peer_callback, 10)
         self.lane_steer = None
         if role == 'opponent':
-            cap = self.declare_parameter('opponent_speed', 4.0,
+            cap = self.declare_parameter('opponent_speed', opponent_limit,
                                          ParameterDescriptor(dynamic_typing=True)).value
             self.speed_straight = float(cap)
             if not 0.0 < self.speed_straight < 11.0:
@@ -48,7 +48,7 @@ class TrafficCar(ReactiveFollowGap):
 
     def peer_callback(self, msg):
         p = msg.pose.pose.position
-        now = time.monotonic()
+        now = self.control_time()
         speed = msg.twist.twist.linear.x
         self.peer = (*straight_coordinates(p.x, p.y), speed, now)
         if self.waiting_for_start and self.release_time is None and speed > 0.01:
@@ -81,9 +81,9 @@ class TrafficCar(ReactiveFollowGap):
         p = msg.pose.pose.position
         q = msg.pose.pose.orientation
         yaw = math.atan2(2*(q.w*q.z + q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
-        self.pose = (p.x, p.y, yaw, time.monotonic())
+        self.pose = (p.x, p.y, yaw, self.control_time())
         if self.waiting_for_start:
-            if self.release_time is None or time.monotonic() < self.release_time:
+            if self.release_time is None or self.control_time() < self.release_time:
                 return
             self.waiting_for_start = False
             self.get_logger().info('EGO START | ten-second head start complete')
@@ -128,7 +128,7 @@ class TrafficCar(ReactiveFollowGap):
                 self.sector(np.minimum(ranges, self.lidar_max), angles, aim, math.radians(3)))
 
     def scan_callback(self, data):
-        now = time.monotonic()
+        now = self.control_time()
         if self.waiting_for_start:
             self.last_scan = now
             self.drive(0.0, 0.0)
@@ -143,7 +143,7 @@ class TrafficCar(ReactiveFollowGap):
 
     def following_limit(self):
         """Keep a following distance when both cars share a passage."""
-        if self.pose is None or self.peer is None or time.monotonic()-self.peer[3] > 0.3:
+        if self.pose is None or self.peer is None or self.control_time()-self.peer[3] > 0.3:
             return math.inf
         x, y, yaw, _ = self.pose
         along, across = straight_coordinates(x, y)

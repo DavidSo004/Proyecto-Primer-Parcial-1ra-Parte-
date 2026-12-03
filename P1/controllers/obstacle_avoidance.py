@@ -18,10 +18,10 @@ class ReactiveFollowGap(Node):
     MIN_LAP_DISTANCE = 50.0   # Reject short loops near the start line.
     MIN_LAP_TIME = 8.0
 
-    def __init__(self):
+    def __init__(self, *, odom_topic='/ego_racecar/odom'):
         super().__init__('reactive_node')
         self.create_subscription(LaserScan, '/scan', self.scan_callback, 10)
-        self.create_subscription(Odometry, '/ego_racecar/odom', self.odom_callback, 10)
+        self.create_subscription(Odometry, odom_topic, self.odom_callback, 10)
         self.drive_pub = self.create_publisher(AckermannDriveStamped, '/drive', 10)
         self.create_timer(0.1, self.watchdog)
 
@@ -31,7 +31,7 @@ class ReactiveFollowGap(Node):
         self.speed_straight, self.max_lateral_accel = 11.0, 3.6
         self.braking_decel, self.max_accel = 4.0, 3.2
         self.prev_target = self.prev_steer = self.prev_speed = 0.0
-        self.last_time, self.last_scan = None, time.monotonic()
+        self.last_time, self.last_scan = None, self.control_time()
 
         # Continue a pass only while the current scan confirms the opening.
         # Store the side and longitudinal range from the last accepted scan.
@@ -49,9 +49,16 @@ class ReactiveFollowGap(Node):
         self.lap_times, self.finished = [], False
         self.get_logger().info('Follow the Gap | wall-relative straight-line guidance | ten-lap timer enabled')
 
+    @staticmethod
+    def control_time():
+        return time.monotonic()
+
+    def command_stamp(self):
+        return self.get_clock().now().to_msg()
+
     def drive(self, steer, speed):
         msg = AckermannDriveStamped()
-        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.stamp = self.command_stamp()
         msg.drive.steering_angle = float(steer)
         msg.drive.speed = float(speed)
         self.drive_pub.publish(msg)
@@ -71,7 +78,7 @@ class ReactiveFollowGap(Node):
         self.get_logger().warn(reason, throttle_duration_sec=1.0)
 
     def watchdog(self):
-        if not self.finished and self.prev_speed > 0 and time.monotonic() - self.last_scan > 0.5:
+        if not self.finished and self.prev_speed > 0 and self.control_time() - self.last_scan > 0.5:
             self.stop('No recent LiDAR scan')
 
     # RACE TIMER
@@ -82,9 +89,13 @@ class ReactiveFollowGap(Node):
         secs, hundredths = divmod(remainder, 100)
         return f'{minutes:02d}:{secs:02d}.{hundredths:02d}'
 
+    def finish_race(self):
+        self.finished = True
+        self.stop('10 LAPS COMPLETED')
+
     # LAP COUNTER
     def odom_callback(self, msg):
-        if self.finished:
+        if len(self.lap_times) >= self.MAX_LAPS or self.finished:
             return
 
         p = msg.pose.pose.position
@@ -192,18 +203,14 @@ class ReactiveFollowGap(Node):
                     self.lap_distance = 0.0
                     self.armed = False
 
-                    # Stop after ten laps.
+                    # Complete the scored race after ten laps.
                     if n == self.MAX_LAPS:
-
-                        self.finished = True
 
                         best_lap = (
                             self.lap_times.index(best) + 1
                         )
 
-                        self.stop(
-                            '10 LAPS COMPLETED'
-                        )
+                        self.finish_race()
 
                         self.get_logger().info(
                             '========== FINAL RESULTS =========='
@@ -235,7 +242,7 @@ class ReactiveFollowGap(Node):
                         )
 
         # Display the running timer.
-        if not self.finished and now >= self.lap_start:
+        if len(self.lap_times) < self.MAX_LAPS and now >= self.lap_start:
 
             current_lap = len(self.lap_times) + 1
 
@@ -592,12 +599,15 @@ class ReactiveFollowGap(Node):
                 f'front5={front:.2f} m | path_range={path:.2f} m | front2={front_preview:.2f} m')
         return self.prev_speed, reason
 
+    def guidance_point(self, target, lookahead):
+        return target, lookahead
+
     # MAIN CONTROL LOOP
     def scan_callback(self, data):
         if self.finished:
             self.drive(0.0, 0.0)
             return
-        now = time.monotonic()
+        now = self.control_time()
         self.last_scan = now
         dt = 0.05 if self.last_time is None else now-self.last_time
         if dt < 0.05:
@@ -667,6 +677,7 @@ class ReactiveFollowGap(Node):
             self.near_edge = None
             target, lookahead = passage
             self.passage_side = side
+        target, lookahead = self.guidance_point(target, lookahead)
         desired_steer = np.clip(math.atan2(2*self.wheelbase*math.sin(target), lookahead),
                                 -self.max_steer, self.max_steer)
         steer = float(np.clip(desired_steer, self.prev_steer-3*dt, self.prev_steer+3*dt))
