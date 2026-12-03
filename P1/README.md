@@ -78,7 +78,7 @@ From the project directory, with the ROS and Python environments active in both 
 ros2 launch "$PWD/four_car/simulator.launch.py"
 ```
 
-**Terminal 2** starts four independent drivers.
+**Terminal 2** starts four independent drivers and the race scoreboard. Each row shows the car’s current lap, lap time and speed in m/s from odometry. After ten laps per car, the scoreboard lists every lap and total time and identifies the fastest lap and best total.
 
 ```bash
 ros2 launch "$PWD/four_car/controllers.launch.py"

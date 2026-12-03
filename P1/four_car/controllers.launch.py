@@ -14,6 +14,10 @@ def generate_launch_description():
     actions = []
     for car in GRID:
         cmd = [shutil.which('python3'), str(folder/'driver.py'), car.name, '--ros-args',
-               '-r', '__node:='+car.name, '-r', '/scan:='+car.scan, '-r', '/drive:='+car.drive]
+               '--log-level', car.name + ':=warn', '-r', '__node:='+car.name, '-r', '/scan:='+car.scan, '-r', '/drive:='+car.drive]
         actions.append(ExecuteProcess(cmd=cmd, output='screen'))
+    cmd = [shutil.which('python3'), '-u', str(folder/'scoreboard.py')]
+    if sys.stdout.isatty():
+        cmd.append('--live')
+    actions.append(ExecuteProcess(cmd=cmd, output='screen', output_format='{line}'))
     return LaunchDescription(actions)

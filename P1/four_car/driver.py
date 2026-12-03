@@ -8,7 +8,7 @@ import rclpy
 from nav_msgs.msg import Odometry
 from rclpy.utilities import remove_ros_args
 from rclpy.qos import QoSProfile, DurabilityPolicy
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, Float64MultiArray
 
 from grid import GRID, PROJECT
 from builtin_interfaces.msg import Time
@@ -42,6 +42,8 @@ class GridDriver(TrafficCar):
         self.yield_to_faster = False
         self.completed = set()
         qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.last_timing_key = None
+        self.timing_pub = self.create_publisher(Float64MultiArray, f'/{car.namespace}/timing', qos)
         self.finish_pub = self.create_publisher(Bool, f'/{car.namespace}/finished', qos)
         for other in GRID:
             if other != car:
@@ -104,6 +106,18 @@ class GridDriver(TrafficCar):
                 self.peer_callback(msg)
         super().odom_callback(self.latest_odom[self.car])
         super().scan_callback(scan)
+        self.publish_timing()
+
+    def publish_timing(self):
+        # Preserve the interpolated crossing times from the inherited lap timer.
+        count = len(self.lap_times)
+        second = self.stamp.sec if count < self.MAX_LAPS else None
+        key = (second, count, self.lap_start is not None)
+        if key == self.last_timing_key:
+            return
+        self.last_timing_key = key
+        elapsed = -1.0 if self.lap_start is None else max(0.0, self.control_time() - self.lap_start)
+        self.timing_pub.publish(Float64MultiArray(data=[elapsed, *self.lap_times]))
 
     def request_lane(self, along, across, now):
         nearby = {}
