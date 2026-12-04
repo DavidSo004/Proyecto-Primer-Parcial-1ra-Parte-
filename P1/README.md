@@ -74,22 +74,6 @@ ros2 launch "$PWD/launch/overtaking_race.launch.py"
 
 [Download the four-car ROS bag and the 12 telemetry CSVs from Google Drive](https://drive.google.com/drive/folders/1MfCH-d-vuegeUXKUrAChGbokSTijpNI7?usp=drive_link)
 
-### How the four-car race works
-
-Terminal 1 starts F1TENTH Gym and opens the Zandvoort obstacle circuit in RViz. Terminal 2 starts one driver per car and displays the race scoreboard. Each driver uses its own LiDAR to find free space and the other cars’ odometry to decide whether to follow, pass on the left or yield on the right. The three opponents start first. The blue car gives them a ten-second head start.
-
-| File | Role in the race |
-|---|---|
-| [simulator.launch.py](four_car/simulator.launch.py) | Starts the simulation bridge, map server, vehicle models and RViz from Terminal 1. |
-| [grid.py](four_car/grid.py) | Defines each car’s name, color, starting position, speed limit and ROS topics. |
-| [bridge.py](four_car/bridge.py) | Creates the four cars in one simulation, publishes their LiDAR scans and odometry, and advances the simulation using their steering and speed commands. |
-| [race.rviz](four_car/race.rviz) | Configures the camera and the displays for the map, vehicle models and blue car’s laser scan. |
-| [controllers.launch.py](four_car/controllers.launch.py) | Starts four instances of the driver from Terminal 2, connects each to its own topics and opens the scoreboard. |
-| [obstacle_avoidance.py](controllers/obstacle_avoidance.py) | Implements Follow the Gap to steer toward free space detected by LiDAR. It also counts laps and measures lap times. |
-| [overtaking.py](controllers/overtaking.py) | Extends the obstacle avoidance controller with the staggered start and passing behavior on the finish straight. |
-| [driver.py](four_car/driver.py) | Extends the overtaking controller for a four-car field. Each driver tracks three rivals and chooses when to follow, pass or yield. |
-| [obstacle_lap.csv](four_car/obstacle_lap.csv) | Stores positions and speeds from a reference lap. Drivers use it to anticipate bends and guide steering when traffic obscures the track edges. |
-| [scoreboard.py](four_car/scoreboard.py) | Shows each car’s lap count, speed and timers. After the race it lists lap and total times and identifies the fastest lap and best total. |
 
 ### Run all four vehicles in two terminals
 
@@ -176,3 +160,20 @@ https://drive.google.com/drive/folders/1RZr1jkXUfDBQ7miOCK1_WkgfdEOSVhP5?usp=sha
 | [launch](launch/) | Controller-only launch, standalone race launch, and RViz view |
 | [scripts](scripts/) | Scenario selector for the standard simulator launcher |
 | [evidence](evidence/) | Lap times, straight-line performance plot, and overtaking replay |
+
+### How the four-car race works
+
+Terminal 1 starts F1TENTH Gym and opens the Zandvoort obstacle circuit in RViz. Terminal 2 starts one driver per car and displays the race scoreboard. Each driver uses its own LiDAR to find free space and the other cars’ odometry to decide whether to follow, pass on the left or yield on the right. The three opponents start first. The blue car gives them a ten-second head start.
+
+| File | Role in the race |
+|---|---|
+| [simulator.launch.py](four_car/simulator.launch.py) | Starts the simulation bridge, map server, vehicle models and RViz from Terminal 1. |
+| [grid.py](four_car/grid.py) | Defines each car’s name, color, starting position, speed limit and ROS topics. |
+| [bridge.py](four_car/bridge.py) | Creates the four cars in one simulation, publishes their LiDAR scans and odometry, and advances the simulation using their steering and speed commands. |
+| [race.rviz](four_car/race.rviz) | Configures the camera and the displays for the map, vehicle models and blue car’s laser scan. |
+| [controllers.launch.py](four_car/controllers.launch.py) | Starts four instances of the driver from Terminal 2, connects each to its own topics and opens the scoreboard. |
+| [obstacle_avoidance.py](controllers/obstacle_avoidance.py) | Implements Follow the Gap to steer toward free space detected by LiDAR. It also counts laps and measures lap times. |
+| [overtaking.py](controllers/overtaking.py) | Extends the obstacle avoidance controller with the staggered start and passing behavior on the finish straight. |
+| [driver.py](four_car/driver.py) | Extends the overtaking controller for a four-car field. Each driver tracks three rivals and chooses when to follow, pass or yield. |
+| [obstacle_lap.csv](four_car/obstacle_lap.csv) | Stores positions and speeds from a reference lap. Drivers use it to anticipate bends and guide steering when traffic obscures the track edges. |
+| [scoreboard.py](four_car/scoreboard.py) | Shows each car’s lap count, speed and timers. After the race it lists lap and total times and identifies the fastest lap and best total. |
