@@ -70,7 +70,7 @@ ros2 launch "$PWD/launch/overtaking_race.launch.py"
 
 ## Four-car race on the obstacle circuit
 
-[Watch the four-car race at Zandvoort on YouTube](https://youtu.be/MeQLC2ZarSU)
+[Watch the four-car race at Zandvoort on YouTube](https://youtu.be/3lX0t-jWZiQ)
 
 From the project directory, with the ROS and Python environments active in both terminals, stop any existing race and run the following commands.
 
