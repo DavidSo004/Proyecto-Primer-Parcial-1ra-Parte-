@@ -74,19 +74,33 @@ ros2 launch "$PWD/launch/overtaking_race.launch.py"
 
 [Download the four-car ROS bag and the 12 telemetry CSVs from Google Drive](https://drive.google.com/drive/folders/1MfCH-d-vuegeUXKUrAChGbokSTijpNI7?usp=drive_link)
 
-From the project directory, with the ROS and Python environments active in both terminals, stop any existing race and run the following commands.
+### Run all four vehicles in two terminals
 
-**Terminal 1** starts one shared F1TENTH Gym simulation and opens RViz.
+Stop any running race with Ctrl+C. These commands use the project workstation paths. If you cloned the repository elsewhere, change the `cd` line in both blocks to the location of its `P1` directory.
+
+**Terminal 1 — Open the simulator and RViz with all four cars**
 
 ```bash
+source /opt/ros/jazzy/setup.bash
+source ~/f1tenth_env/bin/activate
+source ~/F1Tenth-Repository/install/setup.bash
+cd ~/Documents/F1TENTH-Zandvoort/P1
 ros2 launch "$PWD/four_car/simulator.launch.py"
 ```
 
-**Terminal 2** starts four independent drivers and the race scoreboard. Each row shows the car’s current lap, lap time and speed in m/s from odometry. After ten laps per car, the scoreboard lists every lap and total time and identifies the fastest lap and best total.
+**Terminal 2 — Start the race and display all four lap timers**
+
+Once the track and four cars appear in RViz, leave Terminal 1 running. Open a second terminal and paste this block.
 
 ```bash
+source /opt/ros/jazzy/setup.bash
+source ~/f1tenth_env/bin/activate
+source ~/F1Tenth-Repository/install/setup.bash
+cd ~/Documents/F1TENTH-Zandvoort/P1
 ros2 launch "$PWD/four_car/controllers.launch.py"
 ```
+
+The three opponents start first. The blue car starts ten seconds after it detects an opponent moving. Terminal 2 shows each car’s lap, time and speed. After all four complete ten laps, it reports the lap times, total times, fastest lap and best total.
 
 | Car | Speed limit | LiDAR | Odometry | Command |
 |---|---:|---|---|---|
