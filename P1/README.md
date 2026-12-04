@@ -130,12 +130,10 @@ Both trials were run at control intervals of 52, 56, and 60 ms. Each static run 
 
 Across 27 complete passes of the long static obstacle, average speed increased from **5.07 to 6.31 m/s** compared with the preceding controller version. The average speed drop alongside the obstacle fell from **1.29 to 0.07 m/s**.
 
-## Demonstration video
+## Demonstration videos
 
-[Watch the project walkthrough on YouTube](https://youtu.be/vv-1X6D4jXk)
-1 https://youtu.be/fXWoBQm5V1E?si=5XtC0B-UVdTxQJyQ
-
-2 https://youtu.be/N1ukOFbYft4
+- [One car avoiding static obstacles at Zandvoort](https://www.youtube.com/watch?v=fXWoBQm5V1E)
+- [Two cars overtaking on the Zandvoort circuit with static obstacles](https://www.youtube.com/watch?v=N1ukOFbYft4)
 
 The short replay shows the staggered start and the first overtake in the 52 ms run. It was reconstructed from the recorded odometry of both cars. [View or download the overtaking replay](evidence/overtaking_replay.mp4)
 
