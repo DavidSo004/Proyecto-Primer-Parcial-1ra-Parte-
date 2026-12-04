@@ -72,6 +72,8 @@ ros2 launch "$PWD/launch/overtaking_race.launch.py"
 
 [Watch the four-car race at Zandvoort on YouTube](https://youtu.be/3lX0t-jWZiQ)
 
+[Download the four-car ROS bag and the 12 telemetry CSVs from Google Drive](https://drive.google.com/drive/folders/1MfCH-d-vuegeUXKUrAChGbokSTijpNI7?usp=drive_link)
+
 From the project directory, with the ROS and Python environments active in both terminals, stop any existing race and run the following commands.
 
 **Terminal 1** starts one shared F1TENTH Gym simulation and opens RViz.
